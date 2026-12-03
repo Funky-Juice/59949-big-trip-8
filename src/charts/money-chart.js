@@ -1,4 +1,4 @@
-import Chart from 'chart.js';
+import Chart from 'chart.js/auto';
 import ChartDataLabels from 'chartjs-plugin-datalabels';
 import {DATA} from '../data/data';
 
@@ -10,68 +10,80 @@ export default (points) => {
   }
   const moneyChart = new Chart(moneyCtx, {
     plugins: [ChartDataLabels],
-    type: `horizontalBar`,
+    type: `bar`,
     data: {
       labels: points.money.labels,
       datasets: [{
         data: points.money.data,
         backgroundColor: `#ffffff`,
         hoverBackgroundColor: `#ffffff`,
-        anchor: `start`
-      }]
+        barThickness: 44,
+        minBarLength: 50,
+        anchor: `start`,
+      }],
     },
     options: {
+      indexAxis: `y`,
       plugins: {
         datalabels: {
           font: {
-            size: 13
+            size: 13,
           },
           color: `#000000`,
           anchor: `end`,
           align: `start`,
-          formatter: (val) => `€ ${val}`
-        }
-      },
-      title: {
-        display: true,
-        text: `MONEY`,
-        fontColor: `#000000`,
-        fontSize: 23,
-        position: `left`
+          formatter: (val) => `€ ${val}`,
+        },
+        title: {
+          display: true,
+          text: `MONEY`,
+          color: `#000000`,
+          font: {
+            size: 23,
+          },
+          position: `left`,
+        },
+        legend: {
+          display: false,
+        },
+        tooltip: {
+          enabled: false,
+        },
       },
       scales: {
-        yAxes: [{
+        y: {
           ticks: {
-            fontColor: `#000000`,
+            color: `#000000`,
             padding: 5,
-            fontSize: 13,
-            callback: (value) => `${DATA.ICONS[value]} ${value.toUpperCase()}`
+            font: {
+              size: 13,
+            },
+            callback(value) {
+              const label = points.money.labels[value];
+              return `${DATA.ICONS[label]} ${label.toUpperCase()}`;
+            },
           },
-          gridLines: {
+          grid: {
             display: false,
-            drawBorder: false
           },
-          barThickness: 44,
-        }],
-        xAxes: [{
+          border: {
+            display: false,
+          },
+        },
+        x: {
+          beginAtZero: true,
           ticks: {
             display: false,
-            beginAtZero: true,
           },
-          gridLines: {
+          grid: {
             display: false,
-            drawBorder: false
           },
-          minBarLength: 50
-        }],
+          border: {
+            display: false,
+          },
+        },
       },
-      legend: {
-        display: false
-      },
-      tooltips: {
-        enabled: false,
-      }
-    }
+    },
   });
 
   return moneyChart;
