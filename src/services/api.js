@@ -1,89 +1,76 @@
 import TripModel from '../data/trip-model';
-import {showError} from '../utils';
 import {DATA} from '../data/data';
+import {destinations, offers, points} from '../data/mock';
 
-const messageContainer = document.querySelector(`.message-container`);
-
-const Method = {
-  GET: `GET`,
-  POST: `POST`,
-  PUT: `PUT`,
-  DELETE: `DELETE`,
-};
-
-const checkStatus = (response) => {
-  if (response.status >= 200 && response.status < 300) {
-    return response;
-  }
-  throw new Error(`${response.status}: ${response.statusText}`);
-
-};
+const clone = (data) => JSON.parse(JSON.stringify(data));
 
 export default class API {
-  constructor(apiUrl, authorization) {
-    this._api = apiUrl;
-    this._authorization = authorization;
+  constructor() {
+    this._points = clone(points);
+    this._destinations = clone(destinations);
+    this._offers = clone(offers);
   }
 
   getTripPoints() {
-    return this._load({url: `points`})
-      .then((res) => res.json());
+    return Promise.resolve(clone(this._points));
   }
 
   getDestinations() {
-    return this._load({url: `destinations`})
-      .then((res) => res.json())
-      .then((data) => (DATA.PLACES = data));
+    const data = clone(this._destinations);
+    DATA.PLACES = data;
+    return Promise.resolve(data);
   }
 
   getOffers() {
-    return this._load({url: `offers`})
-      .then((res) => res.json())
-      .then((data) => (DATA.OFFERS = data));
+    const data = clone(this._offers);
+    DATA.OFFERS = data;
+    return Promise.resolve(data);
   }
 
   createTripPoint(data) {
-    return this._load({
-      url: `points`,
-      method: Method.POST,
-      body: JSON.stringify(data),
-      headers: new Headers({'Content-Type': `application/json`}),
-    });
+    const point = this._withDestination(data);
+    point.id = String(Date.now());
+    this._points.push(point);
+    return Promise.resolve(clone(point));
   }
 
   updateTripPoint({id, data}) {
-    return this._load({
-      url: `points/${id}`,
-      method: Method.PUT,
-      body: JSON.stringify(data),
-      headers: new Headers({'Content-Type': `application/json`}),
-    })
-      .then((res) => res.json())
-      .then(TripModel.parseTrip);
+    const index = this._points.findIndex((item) => String(item.id) === String(id));
+
+    if (index === -1) {
+      return Promise.reject(new Error(`Point not found`));
+    }
+
+    const point = this._withDestination(data);
+    point.id = this._points[index].id;
+    this._points[index] = point;
+
+    return Promise.resolve(TripModel.parseTrip(clone(point)));
   }
 
   deleteTripPoint({id}) {
-    return this._load({url: `points/${id}`, method: Method.DELETE});
+    const index = this._points.findIndex((item) => String(item.id) === String(id));
+
+    if (index === -1) {
+      return Promise.reject(new Error(`Point not found`));
+    }
+
+    this._points.splice(index, 1);
+    return Promise.resolve();
   }
 
-  syncPoints({points}) {
-    return this._load({
-      url: `points/sync`,
-      method: Method.POST,
-      body: JSON.stringify(points),
-      headers: new Headers({'Content-Type': `application/json`}),
-    })
-      .then((res) => res.json());
+  syncPoints() {
+    return Promise.resolve();
   }
 
-  _load({url, method = Method.GET, body = null, headers = new Headers()}) {
-    headers.append(`Authorization`, this._authorization);
+  _withDestination(data) {
+    const point = clone(data);
+    const place = this._destinations.find((item) => item.name === point.destination.name);
 
-    return fetch(`${this._api}/${url}`, {method, body, headers})
-      .then(checkStatus)
-      .catch((err) => {
-        showError(messageContainer);
-        throw err;
-      });
+    if (place) {
+      point.destination = clone(place);
+    }
+
+    return point;
   }
 }
