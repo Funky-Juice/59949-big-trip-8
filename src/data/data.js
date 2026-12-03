@@ -13,19 +13,19 @@ export const DATA = {
     [`flight`]: `✈️`,
     [`check-in`]: `🏨`,
     [`sightseeing`]: `🏛️`,
-    [`Restaurant`]: `🍴`
-  }
+    [`Restaurant`]: `🍴`,
+  },
 };
 
 export const filtersList = [
   {name: `everything`},
   {name: `future`},
-  {name: `past`}
+  {name: `past`},
 ];
 
 export const sortingsList = [
   {name: `event`},
   {name: `time`},
   {name: `price`},
-  {name: `offers`}
+  {name: `offers`},
 ];

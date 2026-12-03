@@ -42,12 +42,24 @@ export default class TripPointEditView extends ComponentView {
     this._pointWrapper = null;
   }
 
+  get onSubmit() {
+    return this._onSubmit;
+  }
+
   set onSubmit(fn) {
     this._onSubmit = fn;
   }
 
+  get onDelete() {
+    return this._onDelete;
+  }
+
   set onDelete(fn) {
     this._onDelete = fn;
+  }
+
+  get onClose() {
+    return this._onClose;
   }
 
   set onClose(fn) {
@@ -77,11 +89,11 @@ export default class TripPointEditView extends ComponentView {
         target.price = parseInt(value, 10);
       },
       favorite: (value) => {
-        target.isFavorite = value ? true : false;
+        target.isFavorite = Boolean(value);
       },
       offer: (value) => {
         target.activeOffers.push(value);
-      }
+      },
     };
   }
 
@@ -94,7 +106,7 @@ export default class TripPointEditView extends ComponentView {
       price: 0,
       isFavorite: false,
       activeOffers: [],
-      offers: this._offers
+      offers: this._offers,
     };
 
     const pointEditMapper = TripPointEditView.createMapper(entry);
@@ -275,7 +287,7 @@ export default class TripPointEditView extends ComponentView {
       onClose: (selectedDates, dateStr) => {
         this._calendarDateEnd.set(`minDate`, selectedDates[0]);
         this._dateFrom = dateStr;
-      }
+      },
     });
 
     this._calendarDateEnd = flatpickr(this._element.querySelector(`.point__time [name='date-end']`), {
@@ -288,7 +300,7 @@ export default class TripPointEditView extends ComponentView {
       onClose: (selectedDates, dateStr) => {
         this._calendarDateStart.set(`maxDate`, selectedDates[0]);
         this._dateTo = dateStr;
-      }
+      },
     });
 
     this._saveBtn = this._element.querySelector(`.point__button--save`);

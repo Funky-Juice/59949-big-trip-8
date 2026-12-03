@@ -14,6 +14,10 @@ export default class FilterView extends ComponentView {
     return this._name;
   }
 
+  get onFilter() {
+    return this._onFilter;
+  }
+
   set onFilter(fn) {
     this._onFilter = fn;
   }

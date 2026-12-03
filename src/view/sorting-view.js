@@ -14,6 +14,10 @@ export default class SortingView extends ComponentView {
     return this._name;
   }
 
+  get onSort() {
+    return this._onSort;
+  }
+
   set onSort(fn) {
     this._onSort = fn;
   }

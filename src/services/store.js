@@ -38,7 +38,7 @@ export default class Store {
 
     try {
       return JSON.parse(items);
-    } catch (e) {
+    } catch {
       return emptyItems;
     }
   }

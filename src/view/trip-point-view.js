@@ -24,7 +24,7 @@ export default class TripPointView extends ComponentView {
     const hours = moment.utc(diff).format(`HH`);
     const minutes = moment.utc(diff).format(`mm`);
 
-    let time = ``;
+    let time;
 
     if (days) {
       time = `${days}d ${hours}h ${minutes}m`;
@@ -37,6 +37,10 @@ export default class TripPointView extends ComponentView {
     return time;
   }
 
+  get onClick() {
+    return this._onEdit;
+  }
+
   set onClick(fn) {
     this._onEdit = fn;
   }
@@ -44,13 +48,13 @@ export default class TripPointView extends ComponentView {
   _filterOffers(offers) {
     const tempArr = [];
 
-    offers.map((offer) => {
+    offers.forEach((offer) => {
       if (offer.accepted) {
         tempArr.push(`${offer.title} + €${offer.price}`);
 
         if (tempArr.length > 3) {
           tempArr.length = 3;
-          return;
+
         }
       }
     });

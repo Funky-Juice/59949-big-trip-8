@@ -15,58 +15,7 @@ const filtersContainer = document.querySelector(`.trip-filter`);
 const sortingsContainer = document.querySelector(`.trip-sorting`);
 const tripPointsContainer = document.querySelector(`.trip-points`);
 const tripTotalCostContainer = document.querySelector(`.trip__total-cost`);
-
-
-export const renderFilters = (filters) => {
-  filtersContainer.innerHTML = ``;
-
-  filters.forEach((filter) => {
-    const filterComponent = new FilterView(filter);
-    filtersContainer.appendChild(filterComponent.render());
-
-    filterComponent.onFilter = () => {
-      const filteredPoints = filterPoints(DATA.POINTS, filterComponent.name);
-      const filteredDays = groupPointsByDay(filteredPoints);
-      renderTripDays(filteredDays);
-    };
-  });
-};
-
-
-export const renderSortings = (sortings) => {
-  sortingsContainer.innerHTML = ``;
-
-  sortings.forEach((sorting) => {
-    const sortingComponent = new SortingView(sorting);
-    sortingsContainer.appendChild(sortingComponent.render());
-
-    sortingComponent.onSort = () => {
-      if (sortingComponent.name === `event`) {
-        const sortedDays = groupPointsByDay(DATA.POINTS);
-        renderTripDays(sortedDays);
-      } else {
-        const sortedPoints = sortPoints(DATA.POINTS, sortingComponent.name);
-        renderTripPoints(sortedPoints, tripPointsContainer);
-      }
-    };
-  });
-};
-
-
-export const renderTripDays = (data) => {
-  tripPointsContainer.innerHTML = ``;
-
-  data.forEach((item) => {
-    const tripDay = new TripDayView(item.day);
-    const dayElem = tripDay.render();
-
-    const dayPointsContainer = dayElem.querySelector(`.trip-day__items`);
-
-    renderTripPoints(item.points, dayPointsContainer, item.day);
-
-    tripPointsContainer.appendChild(dayElem);
-  });
-};
+const tripPointCreate = new TripPointCreateView();
 
 
 export const renderTripPoints = (points, container, day) => {
@@ -133,6 +82,7 @@ export const renderTripPoints = (points, container, day) => {
             fetchTripPoints()
               .then((data) => (DATA.POINTS = data[0]))
               .then((data) => groupPointsByDay(data))
+              // eslint-disable-next-line no-use-before-define
               .then((data) => renderTripDays(data));
           } else {
             tripPointEdit.unblock();
@@ -159,6 +109,7 @@ export const renderTripPoints = (points, container, day) => {
           fetchTripPoints()
             .then((data) => (DATA.POINTS = data[0]))
             .then((data) => groupPointsByDay(data))
+            // eslint-disable-next-line no-use-before-define
             .then((data) => renderTripDays(data));
         })
         .catch(() => {
@@ -178,7 +129,57 @@ export const renderTripPoints = (points, container, day) => {
 };
 
 
-const tripPointCreate = new TripPointCreateView();
+export const renderTripDays = (data) => {
+  tripPointsContainer.innerHTML = ``;
+
+  data.forEach((item) => {
+    const tripDay = new TripDayView(item.day);
+    const dayElem = tripDay.render();
+
+    const dayPointsContainer = dayElem.querySelector(`.trip-day__items`);
+
+    renderTripPoints(item.points, dayPointsContainer, item.day);
+
+    tripPointsContainer.appendChild(dayElem);
+  });
+};
+
+
+export const renderFilters = (filters) => {
+  filtersContainer.innerHTML = ``;
+
+  filters.forEach((filter) => {
+    const filterComponent = new FilterView(filter);
+    filtersContainer.appendChild(filterComponent.render());
+
+    filterComponent.onFilter = () => {
+      const filteredPoints = filterPoints(DATA.POINTS, filterComponent.name);
+      const filteredDays = groupPointsByDay(filteredPoints);
+      renderTripDays(filteredDays);
+    };
+  });
+};
+
+
+export const renderSortings = (sortings) => {
+  sortingsContainer.innerHTML = ``;
+
+  sortings.forEach((sorting) => {
+    const sortingComponent = new SortingView(sorting);
+    sortingsContainer.appendChild(sortingComponent.render());
+
+    sortingComponent.onSort = () => {
+      if (sortingComponent.name === `event`) {
+        const sortedDays = groupPointsByDay(DATA.POINTS);
+        renderTripDays(sortedDays);
+      } else {
+        const sortedPoints = sortPoints(DATA.POINTS, sortingComponent.name);
+        renderTripPoints(sortedPoints, tripPointsContainer);
+      }
+    };
+  });
+};
+
 
 export const renderCreateTripPoint = () => {
   tripPointsContainer.insertBefore(tripPointCreate.render(), tripPointsContainer.firstChild);
@@ -193,19 +194,17 @@ tripPointCreate.onSubmit = (newObject) => {
   tripPointCreate.block();
   tripPointCreate.showBorder();
 
-  const toRAW = (data) => {
-    return {
-      'type': data.type,
-      'offers': data.offers,
-      'base_price': data.price,
-      'date_from': data.dateFrom,
-      'date_to': data.dateTo,
-      'is_favorite': data.isFavorite,
-      'destination': {
-        'name': data.title
-      }
-    };
-  };
+  const toRAW = (data) => ({
+    'type': data.type,
+    'offers': data.offers,
+    'base_price': data.price,
+    'date_from': data.dateFrom,
+    'date_to': data.dateTo,
+    'is_favorite': data.isFavorite,
+    'destination': {
+      'name': data.title,
+    },
+  });
 
   provider.createTripPoint(toRAW(newObject))
     .then(() => {

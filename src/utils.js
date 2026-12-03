@@ -52,21 +52,19 @@ export const groupPointsByDay = (points) => {
 
   const daysList = [...new Set(sortedPoints.map((point) => point.tripDay))];
 
-  return daysList.map((day, i) => {
-    return {
-      day: {
-        number: i + 1,
-        date: day
-      },
-      points: sortedPoints.filter((point) => point.tripDay === day)
-    };
-  });
+  return daysList.map((day, i) => ({
+    day: {
+      number: i + 1,
+      date: day,
+    },
+    points: sortedPoints.filter((point) => point.tripDay === day),
+  }));
 };
 
 const objEntriesToObj = (objEntries) => {
   const tempObj = {
     labels: [],
-    data: []
+    data: [],
   };
 
   objEntries.forEach((it) => {
@@ -77,13 +75,9 @@ const objEntriesToObj = (objEntries) => {
   return tempObj;
 };
 
-export const objectToArray = (obj) => {
-  return Object.keys(obj).map((id) => obj[id]);
-};
+export const objectToArray = (obj) => Object.keys(obj).map((id) => obj[id]);
 
-const sortObjValues = (obj) => {
-  return Object.entries(obj).sort((a, b) => b[1] - a[1]);
-};
+const sortObjValues = (obj) => Object.entries(obj).sort((a, b) => b[1] - a[1]);
 
 const deleteEmptyObjProps = (obj) => {
   for (const key in obj) {
@@ -102,11 +96,11 @@ export const chartsDataAdapter = (points, data) => {
     return null;
   }
 
-  Object.keys(data.ICONS).map((it) => {
+  Object.keys(data.ICONS).forEach((it) => {
     moneyAmount[it] = null;
     timeAmount[it] = null;
 
-    points.map((point) => {
+    points.forEach((point) => {
       if (point.type === it) {
         moneyAmount[it] += parseInt(point.price, 10);
         timeAmount[it] += parseInt(point.duration, 10);
@@ -137,7 +131,7 @@ export const chartsDataAdapter = (points, data) => {
   return {
     money: moneyAmount,
     time: timeAmount,
-    transport: transportAmount
+    transport: transportAmount,
   };
 };
 

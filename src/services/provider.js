@@ -22,17 +22,17 @@ export default class Provider {
   getTripPoints() {
     if (this._isOnline()) {
       return this._api.getTripPoints()
-        .then((points) => {
-          let pointsObj = {};
+        .then((loadedPoints) => {
+          const pointsObj = {};
 
-          points.forEach((it) => {
+          loadedPoints.forEach((it) => {
             if (it.id) {
               pointsObj[it.id] = it;
             }
           });
 
           this._store.setItems({items: pointsObj, storeKey: `points`});
-          return TripModel.parseTrips(points);
+          return TripModel.parseTrips(loadedPoints);
         });
     }
     const pointsMap = this._store.getAll({storeKey: `points`});
@@ -45,17 +45,17 @@ export default class Provider {
   getDestinations() {
     if (this._isOnline()) {
       return this._api.getDestinations()
-        .then((destinations) => {
-          let destinationsObj = {};
+        .then((loadedDestinations) => {
+          const destinationsObj = {};
 
-          destinations.forEach((it) => {
+          loadedDestinations.forEach((it) => {
             if (it.name) {
               destinationsObj[it.name] = it;
             }
           });
 
           this._store.setItems({items: destinationsObj, storeKey: `destinations`});
-          return destinations;
+          return loadedDestinations;
         });
     }
     const destinationsMap = this._store.getAll({storeKey: `destinations`});
@@ -68,17 +68,17 @@ export default class Provider {
   getOffers() {
     if (this._isOnline()) {
       return this._api.getOffers()
-        .then((offers) => {
-          let offersObj = {};
+        .then((loadedOffers) => {
+          const offersObj = {};
 
-          offers.forEach((it) => {
+          loadedOffers.forEach((it) => {
             if (it.type) {
               offersObj[it.type] = it;
             }
           });
 
           this._store.setItems({items: offersObj, storeKey: `offers`});
-          return offers;
+          return loadedOffers;
         });
     }
     const offersMap = this._store.getAll({storeKey: `offers`});
@@ -101,9 +101,9 @@ export default class Provider {
   updateTripPoint({id, data}) {
     if (this._isOnline()) {
       return this._api.updateTripPoint({id, data})
-        .then((point) => {
-          this._store.setItem({key: point.id, item: point.toRAW(), storeKey: `points`});
-          return point;
+        .then((updatedPoint) => {
+          this._store.setItem({key: updatedPoint.id, item: updatedPoint.toRAW(), storeKey: `points`});
+          return updatedPoint;
         });
     }
     const point = data;

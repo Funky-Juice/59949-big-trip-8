@@ -29,13 +29,11 @@ window.addEventListener(`online`, () => {
   provider.syncPoints();
 });
 
-export const fetchTripPoints = () => {
-  return Promise.all([
-    provider.getTripPoints(),
-    provider.getDestinations(),
-    provider.getOffers()
-  ]);
-};
+export const fetchTripPoints = () => Promise.all([
+  provider.getTripPoints(),
+  provider.getDestinations(),
+  provider.getOffers(),
+]);
 
 fetchTripPoints()
   .then((data) => (DATA.POINTS = data[0]))

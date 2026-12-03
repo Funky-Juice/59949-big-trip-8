@@ -8,15 +8,15 @@ const Method = {
   GET: `GET`,
   POST: `POST`,
   PUT: `PUT`,
-  DELETE: `DELETE`
+  DELETE: `DELETE`,
 };
 
 const checkStatus = (response) => {
   if (response.status >= 200 && response.status < 300) {
     return response;
-  } else {
-    throw new Error(`${response.status}: ${response.statusText}`);
   }
+  throw new Error(`${response.status}: ${response.statusText}`);
+
 };
 
 export default class API {
@@ -47,7 +47,7 @@ export default class API {
       url: `points`,
       method: Method.POST,
       body: JSON.stringify(data),
-      headers: new Headers({'Content-Type': `application/json`})
+      headers: new Headers({'Content-Type': `application/json`}),
     });
   }
 
@@ -56,7 +56,7 @@ export default class API {
       url: `points/${id}`,
       method: Method.PUT,
       body: JSON.stringify(data),
-      headers: new Headers({'Content-Type': `application/json`})
+      headers: new Headers({'Content-Type': `application/json`}),
     })
       .then((res) => res.json())
       .then(TripModel.parseTrip);
@@ -71,7 +71,7 @@ export default class API {
       url: `points/sync`,
       method: Method.POST,
       body: JSON.stringify(points),
-      headers: new Headers({'Content-Type': `application/json`})
+      headers: new Headers({'Content-Type': `application/json`}),
     })
       .then((res) => res.json());
   }
