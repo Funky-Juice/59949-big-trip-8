@@ -10,16 +10,13 @@ import './menu';
 const contentContainer = document.querySelector(`.main.content-wrap`);
 const messageContainer = document.querySelector(`.message-container`);
 
-const AUTHORIZATION = `Basic dXNlckBwYXNzd29yZAo=${Math.random()}`;
-const API_URL = `https://es8-demo-srv.appspot.com/big-trip`;
-
 const STORE_KEYS = {
   'points': `points-store-key`,
   'destinations': `destinations-store-key`,
   'offers': `offers-store-key`,
 };
 
-const api = new Api(API_URL, AUTHORIZATION);
+const api = new Api();
 const store = new Store({key: STORE_KEYS, storage: localStorage});
 export const provider = new Provider({api, store, generateId: () => String(Date.now())});
 
