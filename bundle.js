@@ -11787,12 +11787,51 @@ const sortingsContainer = document.querySelector(`.trip-sorting`);
 const tripPointsContainer = document.querySelector(`.trip-points`);
 const tripTotalCostContainer = document.querySelector(`.trip__total-cost`);
 const tripPointCreate = new _view_trip_point_create_view__WEBPACK_IMPORTED_MODULE_3__["default"]();
+const tripPointBindings = [];
+
+const unrenderTripPointCreate = () => {
+  if (tripPointCreate.element) {
+    tripPointCreate.unrender();
+  }
+};
+
+const unrenderTripPointEdits = () => {
+  tripPointBindings.forEach(({tripPointEdit}) => {
+    if (tripPointEdit.element) {
+      tripPointEdit.unrender();
+    }
+  });
+};
+
+const closeTripPointEdits = () => {
+  tripPointBindings.forEach(({tripPoint, tripPointEdit, container}) => {
+    if (tripPointEdit.element) {
+      tripPoint.render();
+      container.replaceChild(tripPoint.element, tripPointEdit.element);
+      tripPointEdit.resetData();
+      tripPointEdit.unrender();
+    }
+  });
+};
+
+const resetTripPointBindings = () => {
+  unrenderTripPointEdits();
+  unrenderTripPointCreate();
+  tripPointBindings.length = 0;
+};
+
+_services_emitter__WEBPACK_IMPORTED_MODULE_9__["default"].on(`tripPointCreateUnrender`, unrenderTripPointCreate);
+_services_emitter__WEBPACK_IMPORTED_MODULE_9__["default"].on(`closeTripPointCreate`, unrenderTripPointCreate);
+_services_emitter__WEBPACK_IMPORTED_MODULE_9__["default"].on(`tripPointEditUnrender`, unrenderTripPointEdits);
+_services_emitter__WEBPACK_IMPORTED_MODULE_9__["default"].on(`closeTripPointEdit`, closeTripPointEdits);
 
 
-const renderTripPoints = (points, container, day) => {
+const renderTripPoints = (points, container, day, keepBindings) => {
+  if (!keepBindings) {
+    resetTripPointBindings();
+  }
+
   container.innerHTML = ``;
-  _services_emitter__WEBPACK_IMPORTED_MODULE_9__["default"].emit(`tripPointEditUnrender`);
-  _services_emitter__WEBPACK_IMPORTED_MODULE_9__["default"].emit(`tripPointCreateUnrender`);
   (0,_utils__WEBPACK_IMPORTED_MODULE_6__.calcTotalPrice)(tripTotalCostContainer, _data_data__WEBPACK_IMPORTED_MODULE_8__.DATA.POINTS);
 
   points.forEach((point) => {
@@ -11800,30 +11839,7 @@ const renderTripPoints = (points, container, day) => {
     const tripPointEdit = new _view_trip_point_edit_view__WEBPACK_IMPORTED_MODULE_2__["default"](point);
 
     container.appendChild(tripPoint.render());
-
-    _services_emitter__WEBPACK_IMPORTED_MODULE_9__["default"].on(`tripPointCreateUnrender`, () => {
-      if (tripPointCreate.element) {
-        tripPointCreate.unrender();
-      }
-    });
-    _services_emitter__WEBPACK_IMPORTED_MODULE_9__["default"].on(`tripPointEditUnrender`, () => {
-      if (tripPointEdit.element) {
-        tripPointEdit.unrender();
-      }
-    });
-    _services_emitter__WEBPACK_IMPORTED_MODULE_9__["default"].on(`closeTripPointCreate`, () => {
-      if (tripPointCreate.element) {
-        tripPointCreate.unrender();
-      }
-    });
-    _services_emitter__WEBPACK_IMPORTED_MODULE_9__["default"].on(`closeTripPointEdit`, () => {
-      if (tripPointEdit.element) {
-        tripPoint.render();
-        container.replaceChild(tripPoint.element, tripPointEdit.element);
-        tripPointEdit.resetData();
-        tripPointEdit.unrender();
-      }
-    });
+    tripPointBindings.push({tripPoint, tripPointEdit, container});
 
     tripPoint.onClick = () => {
       _services_emitter__WEBPACK_IMPORTED_MODULE_9__["default"].emit(`closeTripPointEdit`);
@@ -11901,6 +11917,7 @@ const renderTripPoints = (points, container, day) => {
 
 
 const renderTripDays = (data) => {
+  resetTripPointBindings();
   tripPointsContainer.innerHTML = ``;
 
   data.forEach((item) => {
@@ -11909,7 +11926,7 @@ const renderTripDays = (data) => {
 
     const dayPointsContainer = dayElem.querySelector(`.trip-day__items`);
 
-    renderTripPoints(item.points, dayPointsContainer, item.day);
+    renderTripPoints(item.points, dayPointsContainer, item.day, true);
 
     tripPointsContainer.appendChild(dayElem);
   });
@@ -13544,7 +13561,7 @@ class TripPointEditView extends _component__WEBPACK_IMPORTED_MODULE_0__["default
     this._element.querySelector(`.point__offers-wrap`).removeEventListener(`click`, this._onSetOffer);
     this._element.querySelector(`.point__button--delete`).removeEventListener(`click`, this._onDeleteButtonClick);
     this._element.querySelector(`input[name=destination]`).removeEventListener(`change`, this._onDestinationChange);
-    this._element.querySelector(`input[name=favorite]`).addEventListener(`change`, this._onFavoriteChange);
+    this._element.querySelector(`input[name=favorite]`).removeEventListener(`change`, this._onFavoriteChange);
     this._element.querySelector(`input[name=price]`).removeEventListener(`blur`, this._onPriceChange);
 
     document.body.removeEventListener(`keyup`, this._onKeyPress);
