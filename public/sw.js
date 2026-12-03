@@ -23,8 +23,6 @@ self.addEventListener(`fetch`, (evt) => {
   evt.respondWith(
       caches.match(evt.request)
       .then((response) => {
-        // eslint-disable-next-line
-        console.log(`Find in cache`, {response});
         return response ? response : fetch(evt.request);
       })
       .catch((err) => {
