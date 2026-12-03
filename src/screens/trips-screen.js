@@ -16,12 +16,51 @@ const sortingsContainer = document.querySelector(`.trip-sorting`);
 const tripPointsContainer = document.querySelector(`.trip-points`);
 const tripTotalCostContainer = document.querySelector(`.trip__total-cost`);
 const tripPointCreate = new TripPointCreateView();
+const tripPointBindings = [];
+
+const unrenderTripPointCreate = () => {
+  if (tripPointCreate.element) {
+    tripPointCreate.unrender();
+  }
+};
+
+const unrenderTripPointEdits = () => {
+  tripPointBindings.forEach(({tripPointEdit}) => {
+    if (tripPointEdit.element) {
+      tripPointEdit.unrender();
+    }
+  });
+};
+
+const closeTripPointEdits = () => {
+  tripPointBindings.forEach(({tripPoint, tripPointEdit, container}) => {
+    if (tripPointEdit.element) {
+      tripPoint.render();
+      container.replaceChild(tripPoint.element, tripPointEdit.element);
+      tripPointEdit.resetData();
+      tripPointEdit.unrender();
+    }
+  });
+};
+
+const resetTripPointBindings = () => {
+  unrenderTripPointEdits();
+  unrenderTripPointCreate();
+  tripPointBindings.length = 0;
+};
+
+emitter.on(`tripPointCreateUnrender`, unrenderTripPointCreate);
+emitter.on(`closeTripPointCreate`, unrenderTripPointCreate);
+emitter.on(`tripPointEditUnrender`, unrenderTripPointEdits);
+emitter.on(`closeTripPointEdit`, closeTripPointEdits);
 
 
-export const renderTripPoints = (points, container, day) => {
+export const renderTripPoints = (points, container, day, keepBindings) => {
+  if (!keepBindings) {
+    resetTripPointBindings();
+  }
+
   container.innerHTML = ``;
-  emitter.emit(`tripPointEditUnrender`);
-  emitter.emit(`tripPointCreateUnrender`);
   calcTotalPrice(tripTotalCostContainer, DATA.POINTS);
 
   points.forEach((point) => {
@@ -29,30 +68,7 @@ export const renderTripPoints = (points, container, day) => {
     const tripPointEdit = new TripPointEditView(point);
 
     container.appendChild(tripPoint.render());
-
-    emitter.on(`tripPointCreateUnrender`, () => {
-      if (tripPointCreate.element) {
-        tripPointCreate.unrender();
-      }
-    });
-    emitter.on(`tripPointEditUnrender`, () => {
-      if (tripPointEdit.element) {
-        tripPointEdit.unrender();
-      }
-    });
-    emitter.on(`closeTripPointCreate`, () => {
-      if (tripPointCreate.element) {
-        tripPointCreate.unrender();
-      }
-    });
-    emitter.on(`closeTripPointEdit`, () => {
-      if (tripPointEdit.element) {
-        tripPoint.render();
-        container.replaceChild(tripPoint.element, tripPointEdit.element);
-        tripPointEdit.resetData();
-        tripPointEdit.unrender();
-      }
-    });
+    tripPointBindings.push({tripPoint, tripPointEdit, container});
 
     tripPoint.onClick = () => {
       emitter.emit(`closeTripPointEdit`);
@@ -130,6 +146,7 @@ export const renderTripPoints = (points, container, day) => {
 
 
 export const renderTripDays = (data) => {
+  resetTripPointBindings();
   tripPointsContainer.innerHTML = ``;
 
   data.forEach((item) => {
@@ -138,7 +155,7 @@ export const renderTripDays = (data) => {
 
     const dayPointsContainer = dayElem.querySelector(`.trip-day__items`);
 
-    renderTripPoints(item.points, dayPointsContainer, item.day);
+    renderTripPoints(item.points, dayPointsContainer, item.day, true);
 
     tripPointsContainer.appendChild(dayElem);
   });

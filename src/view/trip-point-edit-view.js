@@ -313,7 +313,7 @@ export default class TripPointEditView extends ComponentView {
     this._element.querySelector(`.point__offers-wrap`).removeEventListener(`click`, this._onSetOffer);
     this._element.querySelector(`.point__button--delete`).removeEventListener(`click`, this._onDeleteButtonClick);
     this._element.querySelector(`input[name=destination]`).removeEventListener(`change`, this._onDestinationChange);
-    this._element.querySelector(`input[name=favorite]`).addEventListener(`change`, this._onFavoriteChange);
+    this._element.querySelector(`input[name=favorite]`).removeEventListener(`change`, this._onFavoriteChange);
     this._element.querySelector(`input[name=price]`).removeEventListener(`blur`, this._onPriceChange);
 
     document.body.removeEventListener(`keyup`, this._onKeyPress);
